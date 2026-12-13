@@ -1,4 +1,20 @@
 import csv, json, os, re, sqlite3, urllib.request
+import smtplib
+from email.mime.text import MIMEText
+
+def send_email(to_email, subject, body):
+    try:
+        msg = MIMEText(body)
+        msg["Subject"] = subject
+        msg["From"] = st.secrets["EMAIL_USER"]
+        msg["To"] = to_email
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as s:
+            s.login(st.secrets["EMAIL_USER"], st.secrets["EMAIL_PASS"])
+            s.send_message(msg)
+        return True
+    except Exception as e:
+        print("Email failed:", e)
+        return False
 import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
@@ -142,6 +158,9 @@ for i, f in enumerate(FIELDS):
 col1, col2, col3 = st.columns(3)
 with col1:
     if st.button("✅ Book", type="primary", use_container_width=True):
+        162  add_booking(db, st.session_state.form)
+163  send_email(...)
+164  st.success("Booked!")
         try:
             add_booking(db, st.session_state.form)
             st.success("Booked!")

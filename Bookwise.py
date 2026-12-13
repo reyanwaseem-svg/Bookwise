@@ -495,10 +495,11 @@ with col2:
 
     rows = get_rows(db, search)
 
-    df = pd.DataFrame(
-        rows,
-        columns=["id"] + FIELDS
-    )
+        df = pd.DataFrame(rows)
+    if not df.empty:
+        # Fix: Columns ko data ke hisaab se set karo, zabardasti nahi
+        expected = ["id"] + FIELDS
+        df.columns = expected[:len(df.columns)]
 
     csv_data = df.to_csv(
         index=False

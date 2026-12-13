@@ -8,14 +8,18 @@ st.title("📅 BookWise - Appointment Booking")
 # ---------- DATA STORAGE ----------
 if "professionals" not in st.session_state:
     st.session_state.professionals = [
-        {"name": "Dr. Ali", "category": "Doctor", "phone": "03001234567", "experience": "10 Years", "qualification": "MBBS", "fees": 500, "location": "Lahore", "timing": "10 AM - 5 PM"},
-        {"name": "Pilot Ahmed", "category": "Pilot", "phone": "03007654321", "experience": "8 Years", "qualification": "CPL License", "fees": 5000, "location": "Karachi", "timing": "9 AM - 3 PM"},
+        {"name": "Dr. Ali", "category": "Doctor"},
+        {"name": "Dr. Sana", "category": "Doctor"},
+        {"name": "Pilot Ahmed", "category": "Pilot"},
+        {"name": "Sir Bilal", "category": "Teacher"},
     ]
 
 if "services" not in st.session_state:
     st.session_state.services = [
-        {"professional": "Dr. Ali", "service": "General Checkup", "price": 500, "duration": "30 Min"},
-        {"professional": "Pilot Ahmed", "service": "Flying Lesson", "price": 5000, "duration": "60 Min"},
+        {"professional": "Dr. Ali", "service": "General Checkup", "price": 500},
+        {"professional": "Dr. Sana", "service": "Eye Checkup", "price": 800},
+        {"professional": "Pilot Ahmed", "service": "Flying Lesson", "price": 5000},
+        {"professional": "Sir Bilal", "service": "Math Class", "price": 1000},
     ]
 
 if "bookings" not in st.session_state:
@@ -24,7 +28,7 @@ if "bookings" not in st.session_state:
 if "categories" not in st.session_state:
     st.session_state.categories = ["Doctor", "Pilot", "Teacher", "Barber", "Lawyer", "Other"]
 
-# ---------- SIDEBAR ----------
+# ---------- SIDEBAR - MENU ----------
 menu = st.sidebar.radio("Go To:", ["📋 Book Appointment", "🔐 Admin Panel / Back-End"])
 
 # ==================================================
@@ -33,35 +37,26 @@ menu = st.sidebar.radio("Go To:", ["📋 Book Appointment", "🔐 Admin Panel / 
 if menu == "📋 Book Appointment":
     st.header("Book Your Appointment")
 
-    # --- CLIENT ALL FIELDS ---
-    name = st.text_input("Your Full Name")
-    phone = st.text_input("Your Phone Number")
-    age = st.text_input("Your Age")
-    address = st.text_input("Your Address / City")
-    notes = st.text_area("Your Problem / Notes - e.g. Fever, Hair Cut")
+    name = st.text_input("Your Name")
+    phone = st.text_input("Phone Number")
 
-    # --- SELECT CATEGORY ---
+    # Step 1 - Select Category - Doctor, Pilot, etc.
     category = st.selectbox("Select Category", st.session_state.categories)
 
-    # --- SELECT PROFESSIONAL ---
+    # Step 2 - Select Professional - Filter by Category
     filtered_pros = [p for p in st.session_state.professionals if p["category"] == category]
     if filtered_pros:
         pro_names = [p["name"] for p in filtered_pros]
         professional = st.selectbox("Select Professional", pro_names)
-
-        # Show full details of selected professional - All Fields
-        selected_pro_data = [p for p in filtered_pros if p["name"] == professional][0]
-        st.info(f"📞 Phone: {selected_pro_data['phone']} | 🎓 Qualification: {selected_pro_data['qualification']} | ⭐ Experience: {selected_pro_data['experience']} | 📍 Location: {selected_pro_data['location']} | 🕒 Timing: {selected_pro_data['timing']} | 💰 Fees: {selected_pro_data['fees']} Rs")
     else:
-        st.warning(f"No {category} available yet.")
+        st.warning(f"No {category} available yet. Please ask admin to add one.")
         professional = None
-        selected_pro_data = None
 
-    # --- SELECT SERVICE ---
+    # Step 3 - Select Service - Filter by Professional
     if professional:
         pro_services = [s for s in st.session_state.services if s["professional"] == professional]
         if pro_services:
-            service_names = [f"{s['service']} - {s['price']} Rs - {s['duration']}" for s in pro_services]
+            service_names = [f"{s['service']} - {s['price']} Rs" for s in pro_services]
             selected_service = st.selectbox("Select Service", service_names)
         else:
             st.warning("No service for this professional yet.")
@@ -77,9 +72,6 @@ if menu == "📋 Book Appointment":
             new_booking = {
                 "Name": name,
                 "Phone": phone,
-                "Age": age,
-                "Address": address,
-                "Notes": notes,
                 "Category": category,
                 "Professional": professional,
                 "Service": selected_service,
@@ -92,6 +84,7 @@ if menu == "📋 Book Appointment":
         else:
             st.error("Please fill Name and Phone.")
 
+    # Show bookings to client
     st.subheader("My Bookings")
     if st.session_state.bookings:
         st.table(pd.DataFrame(st.session_state.bookings))
@@ -103,95 +96,83 @@ if menu == "📋 Book Appointment":
 # ==================================================
 else:
     st.header("🔐 Admin Panel - Back-End")
+    st.write("Only Admin can see this.")
+
     password = st.text_input("Enter Admin Password", type="password")
 
     if password == "admin123":
         st.success("Welcome Admin!")
-        tab1, tab2, tab3, tab4 = st.tabs(["Add Category", "Add Professional - All Fields", "Add Service", "All Bookings"])
 
-        # TAB 1 - CATEGORY
+        tab1, tab2, tab3, tab4 = st.tabs(["Add Category", "Add Professional", "Add Service", "All Bookings"])
+
+        # TAB 1 - ADD CATEGORY
         with tab1:
             st.subheader("Add New Category")
-            new_category = st.text_input("Category Name - e.g. Doctor, Pilot")
+            st.write("Example: Doctor, Pilot, Teacher, Barber, Lawyer")
+            new_category = st.text_input("Category Name")
             if st.button("Add Category"):
                 if new_category:
                     if new_category not in st.session_state.categories:
                         st.session_state.categories.append(new_category)
                         st.success(f"{new_category} added!")
                     else:
-                        st.error("Already exists.")
+                        st.error("This category already exists.")
                 else:
                     st.error("Write category name first")
             st.write("Current Categories:", st.session_state.categories)
 
-        # TAB 2 - PROFESSIONAL - ALL FIELDS
+        # TAB 2 - ADD PROFESSIONAL
         with tab2:
-            st.subheader("Add New Professional - All Fields")
-            pro_category = st.selectbox("Category", st.session_state.categories)
-            pro_name = st.text_input("Full Name - e.g. Dr. Ahmed")
-            pro_phone = st.text_input("Phone Number")
-            pro_exp = st.text_input("Experience - e.g. 5 Years")
-            pro_qual = st.text_input("Qualification - e.g. MBBS, CPL, MA")
-            pro_fees = st.number_input("Fees in Rs", min_value=0, step=100)
-            pro_location = st.text_input("Location / City - e.g. Lahore")
-            pro_timing = st.text_input("Timing - e.g. 10 AM - 5 PM")
-
+            st.subheader("Add New Professional")
+            pro_category = st.selectbox("Select Category for Professional", st.session_state.categories)
+            new_pro = st.text_input("Professional Name - e.g. Dr. Ahmed, Pilot Ali")
             if st.button("Add Professional"):
-                if pro_name:
-                    st.session_state.professionals.append({
-                        "name": pro_name,
-                        "category": pro_category,
-                        "phone": pro_phone,
-                        "experience": pro_exp,
-                        "qualification": pro_qual,
-                        "fees": pro_fees,
-                        "location": pro_location,
-                        "timing": pro_timing
-                    })
-                    st.success(f"{pro_name} added with all fields!")
+                if new_pro:
+                    st.session_state.professionals.append({"name": new_pro, "category": pro_category})
+                    st.success(f"{new_pro} added in {pro_category}!")
                 else:
                     st.error("Write professional name first")
 
-            st.subheader("All Professionals - All Fields")
+            st.subheader("All Professionals")
             st.table(pd.DataFrame(st.session_state.professionals))
 
+            # Delete Professional
             if st.session_state.professionals:
                 pro_to_delete = st.selectbox("Select Professional to Delete", [p["name"] for p in st.session_state.professionals])
                 if st.button("Delete Professional"):
                     st.session_state.professionals = [p for p in st.session_state.professionals if p["name"] != pro_to_delete]
-                    st.success("Deleted!")
+                    st.success("Professional deleted!")
 
-        # TAB 3 - SERVICE
+        # TAB 3 - ADD SERVICE
         with tab3:
             st.subheader("Add New Service")
             all_pro_names = [p["name"] for p in st.session_state.professionals]
-            pro_for_service = st.selectbox("Select Professional", all_pro_names)
-            service_name = st.text_input("Service Name")
+            pro_for_service = st.selectbox("Select Professional for Service", all_pro_names)
+            service_name = st.text_input("Service Name - e.g. Dental Checkup, Flying Lesson")
             price = st.number_input("Price in Rs", min_value=0, step=100)
-            duration = st.text_input("Duration - e.g. 30 Min, 60 Min")
 
             if st.button("Add Service"):
                 if service_name:
-                    st.session_state.services.append({"professional": pro_for_service, "service": service_name, "price": price, "duration": duration})
-                    st.success(f"Service {service_name} added!")
+                    st.session_state.services.append({"professional": pro_for_service, "service": service_name, "price": price})
+                    st.success(f"Service {service_name} added for {pro_for_service}")
                 else:
                     st.error("Write service name first")
 
             st.subheader("All Services")
             st.table(pd.DataFrame(st.session_state.services))
 
-        # TAB 4 - BOOKINGS
+        # TAB 4 - SEE ALL BOOKINGS
         with tab4:
-            st.subheader("All Client Bookings - All Fields")
+            st.subheader("All Client Bookings")
             if st.session_state.bookings:
                 st.table(pd.DataFrame(st.session_state.bookings))
                 if st.button("Clear All Bookings"):
                     st.session_state.bookings = []
-                    st.success("Cleared!")
+                    st.success("All bookings cleared")
             else:
                 st.info("No bookings yet.")
 
     elif password == "":
-        st.info("Password is: admin123")
+        st.info("Please enter password to open Back-End. Password is: admin123")
     else:
         st.error("Wrong Password!")

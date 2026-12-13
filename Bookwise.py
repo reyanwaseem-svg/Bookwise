@@ -158,11 +158,14 @@ for i, f in enumerate(FIELDS):
 col1, col2, col3 = st.columns(3)
 with col1:
     if st.button("✅ Book", type="primary", use_container_width=True):
-          add_booking(db, st.session_state.form)
-   send_email(...)
-  st.success("Booked!")
+          
         try:
             add_booking(db, st.session_state.form)
+            try:
+    add_booking...
+    send_email...
+    st.success...
+    st.rerun()
             st.success("Booked!")
             st.rerun()
         except ValueError as e:

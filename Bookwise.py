@@ -159,13 +159,13 @@ col1, col2, col3 = st.columns(3)
 with col1:
     if st.button("✅ Book", type="primary", use_container_width=True):
           
-        try:
+        
 add_booking(db, st.session_state.form)
 send_email(st.secrets["CLIENT_EMAIL"], "New Booking - BookWise", f"New Booking: {st.session_state.form['name']} - {st.session_state.form['service']} on {st.session_state.form['date']} at {st.session_state.form['time']}")
 st.success("Booked!")
-st.rerun()
-except ValueError as e:
-st.error(str(e))
+st.rerun() 
+
+
 with col2:
     search = st.text_input("🔍 Search", value="", key="search_box")
 with col3:

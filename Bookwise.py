@@ -375,7 +375,7 @@ st.subheader("✨ Smart Fill")
 
 request = st.text_input(
     "Type your booking request",
-    placeholder="Book Ali for haircut tomorrow at 3pm"
+    placeholder="Add your Details"
 )
 
 if st.button("✨ Smart Fill"):

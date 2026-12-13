@@ -59,7 +59,7 @@ if menu == "📋 Book Appointment":
 
     # --- SELECT SERVICE ---
     if professional:
-        pro_services = [s for s in st.session_state.services if s["professional"] == professional]
+       pro_services = [s for s in st.session_state.services if s.get("professional", s.get("doctor")) == professional]
         if pro_services:
             service_names = [f"{s['service']} - {s['price']} Rs - {s['duration']}" for s in pro_services]
             selected_service = st.selectbox("Select Service", service_names)

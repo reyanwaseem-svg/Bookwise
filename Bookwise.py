@@ -164,8 +164,8 @@ with col1:
             send_email(st.secrets["CLIENT_EMAIL"], "New Booking - BookWise", f"New Booking: {st.session_state.form['name']} - {st.session_state.form['service']} on {st.session_state.form['date']} at {st.session_state.form['time']}")
             st.success("Booked!")
             st.rerun()
-    except ValueError as e:
-        st.error(str(e))
+except ValueError as e:
+st.error(str(e))
 with col2:
     search = st.text_input("🔍 Search", value="", key="search_box")
 with col3:

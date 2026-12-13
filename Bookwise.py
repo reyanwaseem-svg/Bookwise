@@ -4,6 +4,7 @@ import re
 import json
 import sqlite3
 import urllib.request
+import urllib.parse
 import smtplib
 
 from email.mime.text import MIMEText
@@ -455,6 +456,9 @@ if st.button("✅ Book Appointment", type="primary"):
         )
 
         st.success("Appointment booked successfully!")
+                msg = f"New Booking: {booking_data['name']} - {booking_data['service']} on {booking_data['date']} at {booking_data['time']}"
+        wa_link = "https://wa.me/923229798287?text=" + urllib.parse.quote(msg)
+        st.link_button("📱 Send on WhatsApp", wa_link)
 
         if email_sent:
             st.success("Email notification sent.")

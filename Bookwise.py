@@ -1,9 +1,9 @@
-
 import os
 import re
 import json
 import sqlite3
 import urllib.request
+import urllib.parse
 import smtplib
 
 from email.mime.text import MIMEText
@@ -11,7 +11,6 @@ from datetime import datetime, timedelta
 
 import streamlit as st
 import pandas as pd
-
 
 # ---------------- CONFIGURATION ----------------
 
@@ -31,7 +30,6 @@ MONTHS = [
     "jul", "aug", "sep", "oct", "nov", "dec"
 ]
 
-
 # ---------------- EMAIL SETTINGS ----------------
 
 def get_secret(key, default=""):
@@ -39,7 +37,6 @@ def get_secret(key, default=""):
         return st.secrets.get(key, default)
     except Exception:
         return default
-
 
 def send_email(to_email, subject, body):
     email_user = get_secret("EMAIL_USER")
@@ -64,6 +61,37 @@ def send_email(to_email, subject, body):
         print("Email failed:", e)
         return False
 
+# ---------------- NEW: WHATSAPP SETTINGS - STEP 3 ----------------
+# YAHAN ADD KIYA HAI - 1
+
+def get_whatsapp_link(phone, message):
+    """
+    Creates a free WhatsApp link: https://wa.me/923001234567?text=...
+    No paid API needed. Clicking opens WhatsApp with message ready.
+    """
+    # Remove spaces, -, + from phone
+    clean_phone = "".join(filter(str.isdigit, phone or ""))
+
+    # Convert Pakistani format 0300... -> 92300...
+    if clean_phone.startswith("03"):
+        clean_phone = "92" + clean_phone[1:]
+    elif clean_phone.startswith("3") and len(clean_phone) == 10:
+        clean_phone = "92" + clean_phone
+
+    encoded_msg = urllib.parse.quote(message)
+    return f"https://wa.me/{clean_phone}?text={encoded_msg}"
+
+def make_whatsapp_message(data):
+    """Make the message that will be sent on WhatsApp"""
+    return (
+        f"Hello {data['name']},\n"
+        f"Your appointment is confirmed in BookWise.\n\n"
+        f"Service: {data['service']}\n"
+        f"Date: {data['date']}\n"
+        f"Time: {data['time']}\n"
+        f"Duration: {data['minutes']} minutes\n\n"
+        f"Thank you for using BookWise!"
+    )
 
 # ---------------- OFFLINE SMART FILL ----------------
 
@@ -171,7 +199,6 @@ def parse_offline(text, now=None):
 
     return out
 
-
 # ---------------- AI SMART FILL ----------------
 
 def parse_ai(text):
@@ -219,7 +246,6 @@ def parse_ai(text):
         for key in FIELDS
     }
 
-
 # ---------------- DATABASE ----------------
 
 def get_db():
@@ -242,7 +268,6 @@ def get_db():
     """)
 
     return db
-
 
 # ---------------- ADD BOOKING ----------------
 
@@ -311,7 +336,6 @@ def add_booking(db, data):
             minutes
         ))
 
-
 # ---------------- GET BOOKINGS ----------------
 
 def get_rows(db, search=""):
@@ -331,7 +355,6 @@ def get_rows(db, search=""):
         search_value
     )).fetchall()
 
-
 # ---------------- STREAMLIT APP ----------------
 
 st.set_page_config(
@@ -348,7 +371,6 @@ st.caption(
 )
 
 db = get_db()
-
 
 # ---------------- INITIALIZE FORM ----------------
 
@@ -368,6 +390,9 @@ if "form" not in st.session_state:
             st.session_state.form[field]
         )
 
+# For WhatsApp - to remember last booking after rerun
+if "last_booking" not in st.session_state:
+    st.session_state["last_booking"] = None
 
 # ---------------- SMART FILL ----------------
 
@@ -410,7 +435,6 @@ if st.button("✨ Smart Fill"):
     else:
         st.warning("Please enter a booking request.")
 
-
 # ---------------- BOOKING FORM ----------------
 
 st.subheader("📝 Booking Details")
@@ -426,8 +450,8 @@ for i, field in enumerate(FIELDS):
             key=f"field_{field}"
         )
 
-
 # ---------------- BOOK BUTTON ----------------
+# YAHAN ADD KIYA HAI - 2
 
 if st.button("✅ Book Appointment", type="primary"):
 
@@ -464,6 +488,9 @@ if st.button("✅ Book Appointment", type="primary"):
                 "Please check your email settings."
             )
 
+        # --- WHATSAPP: Save this booking to show button after rerun ---
+        st.session_state["last_booking"] = booking_data
+
         for field in FIELDS:
             st.session_state[f"field_{field}"] = ""
 
@@ -479,6 +506,21 @@ if st.button("✅ Book Appointment", type="primary"):
     except Exception as e:
         st.error(f"Booking error: {e}")
 
+# ---------------- NEW: WHATSAPP SECTION AFTER BOOKING ----------------
+# YAHAN ADD KIYA HAI - 3
+
+if st.session_state.get("last_booking"):
+    lb = st.session_state["last_booking"]
+    wa_msg = make_whatsapp_message(lb)
+    wa_link = get_whatsapp_link(lb["phone"], wa_msg)
+
+    st.success(f"📱 WhatsApp Ready for {lb['name']} ({lb['phone']})")
+    st.text_area("WhatsApp Message Preview:", wa_msg, height=130, key="wa_preview")
+    st.link_button("📱 Send on WhatsApp", wa_link, type="primary", use_container_width=True)
+    st.caption("Click karo -> WhatsApp khul jayega -> Message pehle se likha hoga -> Bas Send dabao.")
+    if st.button("Clear WhatsApp Message"):
+        st.session_state["last_booking"] = None
+        st.rerun()
 
 # ---------------- SEARCH AND EXPORT ----------------
 
@@ -512,7 +554,6 @@ with col2:
         use_container_width=True
     )
 
-
 # ---------------- BOOKINGS TABLE ----------------
 
 st.subheader(f"📋 All Bookings ({len(rows)})")
@@ -537,6 +578,21 @@ if rows:
         options=ids,
         format_func=lambda x: labels[ids.index(x)]
     )
+
+    # --- NEW: WhatsApp for any old booking ---
+    # YAHAN ADD KIYA HAI - 4
+    selected_row = [r for r in rows if r[0] == to_delete][0]
+    # selected_row = (id, name, phone, service, date, time, minutes)
+    old_data = {
+        "name": selected_row[1],
+        "phone": selected_row[2],
+        "service": selected_row[3],
+        "date": selected_row[4],
+        "time": selected_row[5],
+        "minutes": str(selected_row[6])
+    }
+    old_wa_link = get_whatsapp_link(old_data["phone"], make_whatsapp_message(old_data))
+    st.link_button(f"📱 Send WhatsApp to {old_data['name']}", old_wa_link, use_container_width=True)
 
     if st.button("❌ Cancel Selected"):
 

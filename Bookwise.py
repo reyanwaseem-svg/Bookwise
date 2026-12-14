@@ -139,14 +139,21 @@ def parse_ai(text):
 
 def get_db():
     db = sqlite3.connect(DB, check_same_thread=False)
+
+    # BOOKINGS TABLE
     db.execute("""
         CREATE TABLE IF NOT EXISTS b (
             id INTEGER PRIMARY KEY,
-            name TEXT, phone TEXT, service TEXT,
-            date TEXT, time TEXT, minutes INTEGER
+            name TEXT,
+            phone TEXT,
+            service TEXT,
+            date TEXT,
+            time TEXT,
+            minutes INTEGER
         )
     """)
-    # Doctor / Business Table - Full Fields
+
+    # DOCTORS / BUSINESS TABLE
     db.execute("""
         CREATE TABLE IF NOT EXISTS doctors (
             id INTEGER PRIMARY KEY,
@@ -168,6 +175,47 @@ def get_db():
             status TEXT DEFAULT 'Pending'
         )
     """)
+
+    # AUTOMATIC DATABASE MIGRATION
+    doctor_columns = {
+        "id": "INTEGER",
+        "business_type": "TEXT",
+        "category": "TEXT",
+        "business_name": "TEXT",
+        "owner_name": "TEXT",
+        "phone": "TEXT",
+        "email": "TEXT",
+        "qualification": "TEXT",
+        "license_no": "TEXT",
+        "speciality": "TEXT",
+        "fee": "TEXT",
+        "city": "TEXT",
+        "address": "TEXT",
+        "experience": "TEXT",
+        "timing": "TEXT",
+        "about": "TEXT",
+        "status": "TEXT DEFAULT 'Pending'"
+    }
+
+    existing_columns = {
+        column[1]
+        for column in db.execute("PRAGMA table_info(doctors)").fetchall()
+    }
+
+    for column, data_type in doctor_columns.items():
+        if column not in existing_columns:
+            db.execute(
+                f"ALTER TABLE doctors ADD COLUMN {column} {data_type}"
+            )
+
+    # Restore IDs if an older table did not have an ID column
+    db.execute("""
+        UPDATE doctors
+        SET id = rowid
+        WHERE id IS NULL
+    """)
+
+    # SERVICES TABLE
     db.execute("""
         CREATE TABLE IF NOT EXISTS services (
             id INTEGER PRIMARY KEY,
@@ -177,6 +225,9 @@ def get_db():
             price TEXT
         )
     """)
+
+    db.commit()
+
     return db
 
 def add_booking(db, data):

@@ -339,21 +339,15 @@ def add_booking(db, data):
 # ---------------- GET BOOKINGS ----------------
 
 def get_rows(db, search=""):
-
     search_value = f"%{search}%"
-
     return db.execute("""
-        SELECT * FROM b
+        SELECT id, name, phone, service, date, time, minutes FROM b
         WHERE name LIKE ?
         OR phone LIKE ?
         OR date LIKE ?
         ORDER BY date, time
         LIMIT 500
-    """, (
-        search_value,
-        search_value,
-        search_value
-    )).fetchall()
+    """, (search_value, search_value, search_value)).fetchall()
 
 # ---------------- STREAMLIT APP ----------------
 
@@ -532,10 +526,15 @@ search = st.text_input(
 # FIX 1: rows ko columns ke bahar nikala, taake search ke baad bhi sahi rahe
 rows = get_rows(db, search)
 
-df = pd.DataFrame(
-    rows,
-    columns=["id"] + FIELDS
-)
+if rows:
+    # Agar rows me 7 columns hain to id + FIELDS, warna sirf FIELDS
+    cols = ["id"] + FIELDS if len(rows[0]) == 7 else FIELDS
+    df = pd.DataFrame(rows, columns=cols)
+    # Agar id nahi aaya to id column khud bana do taake neeche delete wala code na toote
+    if "id" not in df.columns:
+        df.insert(0, "id", range(1, len(df) + 1))
+else:
+    df = pd.DataFrame(columns=["id"] + FIELDS)
 
 csv_data = df.to_csv(
     index=False

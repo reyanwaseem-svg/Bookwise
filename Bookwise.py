@@ -515,7 +515,7 @@ if st.session_state.get("last_booking"):
     wa_link = get_whatsapp_link(lb["phone"], wa_msg)
 
     st.success(f"📱 WhatsApp Ready for {lb['name']} ({lb['phone']})")
-    st.text_area("WhatsApp Message Preview:", wa_msg, height=130, key="wa_preview")
+    st.code(wa_msg)
     st.link_button("📱 Send on WhatsApp", wa_link, type="primary", use_container_width=True)
     st.caption("Click karo -> WhatsApp khul jayega -> Message pehle se likha hoga -> Bas Send dabao.")
     if st.button("Clear WhatsApp Message"):

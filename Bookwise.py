@@ -524,35 +524,30 @@ if st.session_state.get("last_booking"):
 
 # ---------------- SEARCH AND EXPORT ----------------
 
-col1, col2 = st.columns(2)
+search = st.text_input(
+    "🔍 Search bookings",
+    key="search_box"
+)
 
-with col1:
+# FIX 1: rows ko columns ke bahar nikala, taake search ke baad bhi sahi rahe
+rows = get_rows(db, search)
 
-    search = st.text_input(
-        "🔍 Search bookings",
-        key="search_box"
-    )
+df = pd.DataFrame(
+    rows,
+    columns=["id"] + FIELDS
+)
 
-with col2:
+csv_data = df.to_csv(
+    index=False
+).encode("utf-8-sig")
 
-    rows = get_rows(db, search)
-
-    df = pd.DataFrame(
-        rows,
-        columns=["id"] + FIELDS
-    )
-
-    csv_data = df.to_csv(
-        index=False
-    ).encode("utf-8-sig")
-
-    st.download_button(
-        "⬇️ Export CSV",
-        csv_data,
-        "bookings.csv",
-        "text/csv",
-        use_container_width=True
-    )
+st.download_button(
+    "⬇️ Export CSV",
+    csv_data,
+    "bookings.csv",
+    "text/csv",
+    use_container_width=True
+)
 
 # ---------------- BOOKINGS TABLE ----------------
 
@@ -579,20 +574,22 @@ if rows:
         format_func=lambda x: labels[ids.index(x)]
     )
 
-    # --- NEW: WhatsApp for any old booking ---
-    # YAHAN ADD KIYA HAI - 4
-    selected_row = [r for r in rows if r[0] == to_delete][0]
-    # selected_row = (id, name, phone, service, date, time, minutes)
-    old_data = {
-        "name": selected_row[1],
-        "phone": selected_row[2],
-        "service": selected_row[3],
-        "date": selected_row[4],
-        "time": selected_row[5],
-        "minutes": str(selected_row[6])
-    }
-    old_wa_link = get_whatsapp_link(old_data["phone"], make_whatsapp_message(old_data))
-    st.link_button(f"📱 Send WhatsApp to {old_data['name']}", old_wa_link, use_container_width=True)
+    # --- FIX 2: Safe WhatsApp for selected booking ---
+    # Pehle check karo ke selected booking filtered list me hai bhi ya nahi
+    matched = [r for r in rows if r[0] == to_delete]
+    if matched:
+        selected_row = matched[0]
+        old_data = {
+            "name": selected_row[1],
+            "phone": selected_row[2],
+            "service": selected_row[3],
+            "date": selected_row[4],
+            "time": selected_row[5],
+            "minutes": str(selected_row[6])
+        }
+        old_wa_link = get_whatsapp_link(old_data["phone"], make_whatsapp_message(old_data))
+        # FIX 3: type="primary" hata diya, purani Streamlit me ye error deta hai
+        st.link_button(f"📱 Send WhatsApp to {old_data['name']}", old_wa_link, use_container_width=True)
 
     if st.button("❌ Cancel Selected"):
 

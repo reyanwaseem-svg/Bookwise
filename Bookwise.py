@@ -18,11 +18,11 @@ FIELDS = ["name", "phone", "category", "service", "date", "time", "minutes"]
 CATEGORIES = ["Skin Care", "Dentist", "Hair Salon", "Beauty Salon", "Spa", "Barber", "Eye Clinic", "Physiotherapist"]
 
 DOCTORS = {
-    "Skin Care": ["Doctor Zaida", "Doctor Ahmed"],
+    "Skin Care": ["Doctor Fatima", "Doctor Ahmed"],
     "Dentist": ["Doctor Ali"],
-    "Hair Salon": ["Reyan Barber"],
-    "Barber": ["Reyan Barber"],
-    "Beauty Salon": ["Sana Salon"],
+    "Hair Salon": ["Saleem Barber"],
+    "Barber": ["Yahya Barber"],
+    "Beauty Salon": ["Zara Salon"],
     "Spa": ["Spa Center"],
     "Eye Clinic": ["Doctor Eye"],
     "Physiotherapist": ["Doctor Physio"]

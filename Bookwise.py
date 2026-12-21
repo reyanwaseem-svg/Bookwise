@@ -18,7 +18,20 @@ DB = "bookings.db"
 
 API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
-FIELDS = ["name", "phone", "service", "date", "time", "minutes"]
+FIELDS = ["name", "phone", "category", "service", "date", "time", "minutes"]
+
+CATEGORIES = ["Skin Care", "Dentist", "Hair Salon", "Beauty Salon", "Spa", "Barber", "Eye Clinic", "Physiotherapist"]
+
+DOCTORS = {
+    "Skin Care": ["Doctor Mustafa", "Doctor Ahmed"],
+    "Dentist": ["Doctor Ali"],
+    "Hair Salon": ["Murtaza Barber"],
+    "Barber": ["Subhan Barber"],
+    "Beauty Salon": ["Fatima Salon"],
+    "Spa": ["Spa Center"],
+    "Eye Clinic": ["Doctor Eye"],
+    "Physiotherapist": ["Doctor Physio"]
+}
 
 DAYS = [
     "monday", "tuesday", "wednesday", "thursday",

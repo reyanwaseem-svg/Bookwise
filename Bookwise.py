@@ -85,12 +85,12 @@ def make_whatsapp_message(data):
     """Make the message that will be sent on WhatsApp"""
     return (
         f"Hello {data['name']},\n"
-        f"Your appointment is confirmed in BookWise.\n\n"
+        f"Your appointment is confirmed in ARJ Vertex - Appointment System.\n\n"
         f"Service: {data['service']}\n"
         f"Date: {data['date']}\n"
         f"Time: {data['time']}\n"
         f"Duration: {data['minutes']} minutes\n\n"
-        f"Thank you for using BookWise!"
+        f"Thank you for using ARJ Vertex - Appointment System!"
     )
 
 # ---------------- OFFLINE SMART FILL ----------------
@@ -352,12 +352,12 @@ def get_rows(db, search=""):
 # ---------------- STREAMLIT APP ----------------
 
 st.set_page_config(
-    page_title="BookWise - AI Appointment Tool",
+    page_title="ARJ Vertex - Appointment System",
     page_icon="📅",
     layout="wide"
 )
 
-st.title("📅 BookWise - AI Appointment & Booking Tool")
+st.title("📅 ARJ Vertex - Appointment System")
 
 st.caption(
     "AI mode enabled" if API_KEY
@@ -460,7 +460,7 @@ if st.button("✅ Book Appointment", type="primary"):
 
         email_sent = send_email(
             get_secret("CLIENT_EMAIL"),
-            "New Booking - BookWise",
+            "New Booking - ARJ Vertex - Appointment System",
             (
                 f"New Booking Details:\n\n"
                 f"Name: {booking_data['name']}\n"
@@ -523,14 +523,11 @@ search = st.text_input(
     key="search_box"
 )
 
-# FIX 1: rows ko columns ke bahar nikala, taake search ke baad bhi sahi rahe
 rows = get_rows(db, search)
 
 if rows:
-    # Agar rows me 7 columns hain to id + FIELDS, warna sirf FIELDS
     cols = ["id"] + FIELDS if len(rows[0]) == 7 else FIELDS
     df = pd.DataFrame(rows, columns=cols)
-    # Agar id nahi aaya to id column khud bana do taake neeche delete wala code na toote
     if "id" not in df.columns:
         df.insert(0, "id", range(1, len(df) + 1))
 else:
@@ -573,8 +570,6 @@ if rows:
         format_func=lambda x: labels[ids.index(x)]
     )
 
-    # --- FIX 2: Safe WhatsApp for selected booking ---
-    # Pehle check karo ke selected booking filtered list me hai bhi ya nahi
     matched = [r for r in rows if r[0] == to_delete]
     if matched:
         selected_row = matched[0]
@@ -587,7 +582,6 @@ if rows:
             "minutes": str(selected_row[6])
         }
         old_wa_link = get_whatsapp_link(old_data["phone"], make_whatsapp_message(old_data))
-        # FIX 3: type="primary" hata diya, purani Streamlit me ye error deta hai
         st.link_button(f"📱 Send WhatsApp to {old_data['name']}", old_wa_link, use_container_width=True)
 
     if st.button("❌ Cancel Selected"):

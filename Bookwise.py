@@ -138,7 +138,6 @@ def parse_ai(text):
 def get_db():
     db = sqlite3.connect(DB, check_same_thread=False)
     db.execute("""CREATE TABLE IF NOT EXISTS b (id INTEGER PRIMARY KEY, name TEXT, phone TEXT, category TEXT, service TEXT, date TEXT, time TEXT, minutes INTEGER)""")
-    # Fix for old DB - if category column missing, add it
     cols = [r[1] for r in db.execute("PRAGMA table_info(b)").fetchall()]
     if "category" not in cols:
         try:
@@ -179,6 +178,18 @@ def get_rows(db, search=""):
     return db.execute("""SELECT id, name, phone, category, service, date, time, minutes FROM b WHERE name LIKE ? OR phone LIKE ? OR date LIKE ? OR service LIKE ? OR category LIKE ? ORDER BY date, time LIMIT 500""", (search_value, search_value, search_value, search_value, search_value)).fetchall()
 
 st.set_page_config(page_title="ARJ Vertex - Appointment System", page_icon="📅", layout="wide")
+
+# ===== ARJ VERTEX LOGO =====
+if os.path.exists("logo.jpg"):
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.image("logo.jpg", use_container_width=True)
+elif os.path.exists("logo.png"):
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        st.image("logo.png", use_container_width=True)
+# ===========================
+
 st.title("📅 ARJ Vertex - Appointment System")
 st.caption("AI mode enabled" if API_KEY else "Offline mode - Smart Fill works without AI")
 db = get_db()
@@ -214,7 +225,6 @@ if st.button("✨ Smart Fill"):
 
 st.subheader("📝 Booking Details")
 
-# Category and Doctor Dropdowns - Sir's requirement
 c1, c2 = st.columns(2)
 with c1:
     st.selectbox("Category", CATEGORIES, key="field_category")

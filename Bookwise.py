@@ -2,6 +2,21 @@ import streamlit as st
 import urllib.parse
 
 st.set_page_config(page_title="ARJ Vertex - Dentist", page_icon="🦷", layout="centered")
+st.markdown("""
+<style>
+.stApp {
+    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #00b4db);
+    background-size: 400% 400%;
+    animation: gradient 15s ease infinite;
+    color: white;
+}
+@keyframes gradient {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+</style>
+""", unsafe_allow_html=True)
 
 # Logo
 try:
